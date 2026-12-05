@@ -134,8 +134,7 @@ table.cmp{min-width:560px}table.cmp th[scope=row]{position:sticky;left:0;backgro
 <ul class="res" id="res" hidden role="listbox"></ul>
 </div>
 <section id="home">
-<div class="hero"><h1>Research any mutual fund in minutes</h1><p>Search any Direct-plan fund or browse a category to see returns, risk, trend and category rank. Compare funds side by side, estimate the tax you would pay, and save a PDF report.</p></div>
-<div class="lbl">Try one of these</div><div class="sugs" id="sugs"></div>
+<div class="hero"><h1>Research any mutual fund in minutes</h1></div>
 <div class="lbl">Browse by category</div><div id="brw"></div>
 </section>
 <section id="catv" hidden></section>
@@ -232,7 +231,7 @@ async function boot(){const el=document.getElementById('blob');
  try{const bin=atob(el.textContent.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);el.remove();
   META=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
  }catch(e){document.getElementById('splash').innerHTML='<div class="load">Could not read the bundled NAV data in this browser. Use the paste option above, or open this page in a current Chrome, Edge, Safari or Firefox.</div>';return}
- FUNDS=META.funds.map(r=>({id:String(r[0]),n:r[1],amc:r[2],cat:r[3].replace(/^ELSS.*$/i,"ELSS (Tax Saver)"),raw:r,asset:normAsset(r[7],r[3])}));FUNDS.forEach(f=>BYID[f.id]=f);
+ FUNDS=META.funds.map(r=>({id:String(r[0]),n:r[1],amc:r[2],cat:normCat(r[3]),raw:r,asset:normAsset(r[7],r[3])}));FUNDS.forEach(f=>BYID[f.id]=f);
  const cc=CC={};FUNDS.forEach(f=>cc[f.cat]=(cc[f.cat]||0)+1);Object.keys(cc).sort().forEach(k=>cat.add(new Option(k,k)));
  initHome();$('splash').remove()}
 let S=null,winKey="3Y";
@@ -440,13 +439,12 @@ function overviewSection(a){const hb=a.hasB,wl=winKey==="ALL"?"since inception":
  const tiles=T("Return a year",P(a.cagr,1),hb?P(a.bcagr,1):null,cls(a.cagr))+T("Sharpe ratio",X(a.sharpe),hb?X(a.bsh):null)+T("Sortino ratio",X(a.sortino),hb?X(a.bso):null)+T("Std deviation",P(a.vol),hb?P(a.bvol):null)+T("Max drawdown",P(a.dd.m),hb?P(a.bdd.m):null,"neg");
  return`<section class="card"><h2>Overview, ${wl}</h2><div class="note">Return and risk for the Risk window chosen above (currently ${wl}). Change the Risk window to update these numbers.</div><div class="tiles ovt">${tiles}</div><p class="note" style="margin:8px 0 0">Based on ${a.fw.length-1} trading days, ${fmtD(a.dw[0])} to ${fmtD(a.dw[a.dw.length-1])}. Ratios and standard deviation are annualised.${S.B&&!hb?" Benchmark figures are not available for this window.":""}</p>
 <details class="fold2"><summary>What do these numbers mean?</summary><ul><li><b>Return a year:</b> the yearly growth rate over the window.</li><li><b>Sharpe ratio:</b> return earned for each unit of risk. Above 1 is good, below 0.5 is weak.</li><li><b>Sortino ratio:</b> like Sharpe, but it only counts the falling days as risk.</li><li><b>Std deviation:</b> how much returns swing up and down. Lower means a smoother ride.</li><li><b>Max drawdown:</b> the biggest fall from a peak to a low. It shows the worst dip an investor sat through.</li></ul></details></section>`}
+const normCat=c=>/^ELSS/i.test(c)?"ELSS (Tax Saver)":/^Childre/i.test(c)?"Children’s Fund":/^Equity Savings/i.test(c)?"Equity Savings Fund":/^Multi Asset Allocation/i.test(c)?"Multi Asset Allocation Fund":/^Banking and PSU/i.test(c)?"Banking and PSU Fund":c;
 const ASSET_ORDER=["Equity","Hybrid","Debt","Solution Oriented","Index, ETFs & other"];
 function normAsset(a,c){if(/Equity/i.test(a))return"Equity";if(/Hybrid/i.test(a))return"Hybrid";if(/Debt|Income/i.test(a)||(a==="Other"&&DEBT.test(c)))return"Debt";if(/Solution|Life Cycle|Children/i.test(a))return"Solution Oriented";return"Index, ETFs & other"}
 const VIEWS=["home","catv","fundv","compv"];
 function go(v){VIEW=v;VIEWS.forEach(x=>{$(x).hidden=x!==v});["home","compv"].forEach(x=>{const b=$("nv_"+x);if(b)b.setAttribute("aria-current",(x===v||(x==="home"&&(v==="catv"||v==="fundv")))?"page":"false")});if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0)}
-const SUGS=[["Parag Parikh Flexi Cap","fund"],["Nippon India Small Cap","fund"],["Top Small Cap funds","cat","Small Cap"],["Best ELSS tax savers","cat","ELSS"],["Top Large Cap funds","cat","Large Cap"],["Corporate Bond funds","cat","Corporate Bond"]];
-const bestCat=x=>Object.keys(CC).filter(c=>c.toLowerCase().includes(x.toLowerCase())).sort((a,b)=>CC[b]-CC[a])[0];
-function initHome(){$('sugs').innerHTML=SUGS.map((s,i)=>`<button type="button" class="sug" data-i="${i}">${esc(s[0])}</button>`).join("");renderBrowse()}
+function initHome(){renderBrowse()}
 function renderBrowse(){const w=$('brw');
  if(!BA){const n={};FUNDS.forEach(f=>n[f.asset]=(n[f.asset]||0)+1);w.innerHTML=ASSET_ORDER.filter(a=>n[a]).map(a=>`<button type="button" class="opt" data-a="${esc(a)}"><span>${esc(a)}</span><span class="ct">›</span></button>`).join("")}
  else{const n={};FUNDS.filter(f=>f.asset===BA).forEach(f=>n[f.cat]=(n[f.cat]||0)+1);w.innerHTML=`<button type="button" class="backbtn" data-a="">← All asset types</button><span class="crumb">${esc(BA)}</span>`+Object.keys(n).sort().map(c=>`<button type="button" class="opt" data-c="${esc(c)}"><span>${esc(c)}</span><span class="ct">›</span></button>`).join("")}}
@@ -458,7 +456,6 @@ function renderCat(){if(!CATV)return;const hs=["1Y","3Y","5Y","10Y"],lists={};hs
  const L=lists[CATV.h],n=CATV.n,t0=catT0(CATV.h);
  $('catv').innerHTML=`<button type="button" class="backbtn" data-back="1">← Home</button><h2 class="ct2">${esc(CATV.cat)}</h2><p class="note" style="margin:0">${RMODE==="mix"?"Ranked over the last "+CATV.h+" on return, Sharpe, Sortino, drawdown, volatility and trend. See “How funds are ranked” at the bottom of the page.":"Ranked by return a year over the last "+CATV.h+"."} Tap a fund for its full analysis.</p>${modeSeg()}<div class="seg2" role="group" aria-label="Period">${hs.map(h=>`<button type="button" data-h="${h}" aria-pressed="${h===CATV.h}"${lists[h].length?"":" disabled"}>${h}</button>`).join("")}</div><div class="flist">${L.slice(0,n).map((e,i)=>cardHTML(i,e,wstats(dec(e.p),t0))).join("")}</div>${L.length>n?`<button type="button" class="more" data-more="1">Show ${Math.min(10,L.length-n)} more</button>`:""}`}
 $('brand').onclick=()=>{BA=null;renderBrowse();go("home");hpush({v:"home"})};
-$('sugs').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-i]');if(!b)return;const s=SUGS[+b.dataset.i];if(s[1]==="fund"){const rx=new RegExp(s[0].split(/\s+/).join(".*"),"i"),f=FUNDS.find(x=>rx.test(x.n));if(f)pickFund(f)}else{const c=bestCat(s[2]);if(c)openCat(c)}});
 $('brw').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;if(b.dataset.c)openCat(b.dataset.c);else if(b.dataset.a){BA=b.dataset.a;renderBrowse();hpush({v:"home",ba:BA})}else if(b.dataset.a==="")goBack(()=>{BA=null;renderBrowse()})});
 $('catv').addEventListener('click',e=>{if(!e.target.closest)return;const c=e.target.closest('.fcard'),h=e.target.closest('button[data-h]'),m=e.target.closest('button[data-more]'),k=e.target.closest('button[data-back]'),md=e.target.closest('button[data-m]');if(md){RMODE=md.dataset.m;CATV.n=10;renderCat();return}if(c)pickFund(BYID[c.dataset.id]);else if(h){CATV.h=h.dataset.h;CATV.n=10;renderCat()}else if(m){CATV.n+=10;renderCat()}else if(k)goBack(()=>go("home"))});
 $('back').addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#bk'))goBack(()=>go(BACKV))});
