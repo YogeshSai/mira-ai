@@ -124,13 +124,16 @@ table.cmp{min-width:560px}table.cmp th[scope=row]{position:sticky;left:0;backgro
 @media (max-width:720px){.fgrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.acts button{flex:1 1 auto}.rowbtn button{flex:1 1 auto}}
 .sumt{flex:1 1 auto}.sumr{font-size:12px;padding:2px 9px;white-space:nowrap}details.fold>summary{gap:10px}
 @media (max-width:720px){.ovt .v{font-size:18px}.tile .p{font-size:11.5px}.tile .b{font-size:11px}.seg2{gap:6px}.seg2 button{padding:6px 12px}.sumr{font-size:11.5px;padding:2px 8px}.hd{gap:8px}}
+.bkhd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:8px}.bkhd h2{display:flex;align-items:center}.bkamt{text-align:right;flex:none}.bkamt b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--acc);line-height:1.1}.bkamt span{font-size:12.5px;color:var(--mute)}
+.bktags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.bktags span{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--paper)}
+.bkwarn{border:1px solid var(--line);border-left:3px solid var(--watch);background:var(--watchbg);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
 </style>
 </head>
 <body>
 <div class="splash" id="splash"><div class="spin"></div><div>Loading fund data…</div></div>
 <div class="wrap">
 <header class="top"><button class="brand" id="brand" type="button" aria-label="MIRA.AI home"><span class="mark">M</span><span class="bt"><span class="bn">MIRA.AI</span><span class="bs">Mutual Funds Investment Research &amp; Analysis . AI</span></span></button></header>
-<nav class="nav" id="nav" aria-label="Sections"><button type="button" id="nv_home" data-v="home" aria-current="page">Home</button><button type="button" id="nv_compv" data-v="compv">Compare</button><button type="button" id="nv_taxv" data-v="taxv">Tax</button></nav>
+<nav class="nav" id="nav" aria-label="Sections"><button type="button" id="nv_home" data-v="home" aria-current="page">Home</button><button type="button" id="nv_compv" data-v="compv">Compare</button><button type="button" id="nv_scrv" data-v="scrv">Screener</button><button type="button" id="nv_bskv" data-v="bskv">Fund Basket</button><button type="button" id="nv_taxv" data-v="taxv">Tax</button></nav>
 <div class="search">
 <div class="row"><input id="q" type="search" autocomplete="off" aria-label="Search funds" placeholder="Search a fund or AMC, e.g. Parag Parikh, small cap, SBI" role="combobox" aria-controls="res" aria-expanded="false"><select id="cat" aria-label="Filter by category"><option value="">All categories</option></select></div>
 <ul class="res" id="res" hidden role="listbox"></ul>
@@ -150,6 +153,8 @@ table.cmp{min-width:560px}table.cmp th[scope=row]{position:sticky;left:0;backgro
 <div id="out"></div>
 </section>
 <section id="compv" hidden></section>
+<section id="scrv" hidden></section>
+<section id="bskv" hidden></section>
 <section id="taxv" hidden></section>
 <script id="blob" type="text/plain">__BLOB__</script>
 <p class="foot"><b>How funds are ranked:</b> Funds are ranked within their own category over the period you pick (1Y, 3Y, 5Y, 10Y or since inception), using only funds that have at least that much history and a recent NAV. Each fund gets a score out of 100 from six factors: return a year (30%), Sharpe ratio (20%), Sortino ratio (15%), maximum drawdown (15%), standard deviation (10%) and trend (10%). For the first five, the fund’s value is turned into a percentile against its category peers, where a higher return or ratio and a smaller drawdown or lower volatility score better. The trend factor is the 0–100 trend score from the NAV against its 14, 100 and 200-day EMA. Rank 1 has the highest score, and ties go to the higher return. Sharpe and Sortino use the risk-free rate set on the fund page (6.5% by default). Benchmark-based measures such as beta, alpha and capture ratios are not used, because they depend on the benchmark chosen. “Return only” ranks on return a year alone. Rankings use past data, which does not predict future performance.</p>
@@ -450,8 +455,8 @@ function overviewSection(a){const hb=a.hasB,wl=winKey==="ALL"?"since inception":
 const normCat=c=>/^ELSS/i.test(c)?"ELSS (Tax Saver)":/^Childre/i.test(c)?"Children’s Fund":/^Equity Savings/i.test(c)?"Equity Savings Fund":/^Multi Asset Allocation/i.test(c)?"Multi Asset Allocation Fund":/^Banking and PSU/i.test(c)?"Banking and PSU Fund":c;
 const ASSET_ORDER=["Equity","Hybrid","Debt","Solution Oriented","Index, ETFs & other"];
 function normAsset(a,c){if(/Equity/i.test(a))return"Equity";if(/Hybrid/i.test(a))return"Hybrid";if(/Debt|Income/i.test(a)||(a==="Other"&&DEBT.test(c)))return"Debt";if(/Solution|Life Cycle|Children/i.test(a))return"Solution Oriented";return"Index, ETFs & other"}
-const VIEWS=["home","catv","fundv","compv","taxv"];
-function go(v){VIEW=v;VIEWS.forEach(x=>{$(x).hidden=x!==v});["home","compv","taxv"].forEach(x=>{const b=$("nv_"+x);if(b)b.setAttribute("aria-current",(x===v||(x==="home"&&(v==="catv"||v==="fundv")))?"page":"false")});if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0)}
+const VIEWS=["home","catv","fundv","compv","scrv","bskv","taxv"];
+function go(v){VIEW=v;VIEWS.forEach(x=>{$(x).hidden=x!==v});["home","compv","scrv","bskv","taxv"].forEach(x=>{const b=$("nv_"+x);if(b)b.setAttribute("aria-current",(x===v||(x==="home"&&(v==="catv"||v==="fundv")))?"page":"false")});if(typeof window!=="undefined"&&window.scrollTo)window.scrollTo(0,0)}
 function initHome(){renderBrowse()}
 function renderBrowse(){const w=$('brw');
  if(!BA){const n={};FUNDS.forEach(f=>n[f.asset]=(n[f.asset]||0)+1);w.innerHTML=ASSET_ORDER.filter(a=>n[a]).map(a=>`<button type="button" class="opt" data-a="${esc(a)}"><span>${esc(a)}</span><span class="ct">›</span></button>`).join("")}
@@ -472,13 +477,13 @@ document.addEventListener('keydown',e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 const MEM={},LS={get(k,d){try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return k in MEM?MEM[k]:d},set(k,v){MEM[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let CMP=LS.get("mira.cmp",[]),CW="3Y";
 let TAX=Object.assign({amt:100000,cls:"auto",slab:30,stcg:20,ltcg:12.5,ex:125000,cess:4,useEx:true},LS.get("mira.tax",{}));
-const BL={home:"Home",compv:"Compare",taxv:"Tax"};
+const BL={home:"Home",compv:"Compare",scrv:"Screener",bskv:"Fund Basket",taxv:"Tax"};
 function toast(m){const t=$('toast');if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2600)}
 function addCmp(id){if(CMP.includes(id)){toast("Already in your comparison");return}CMP=[...CMP,id].slice(-3);LS.set("mira.cmp",CMP);toast("Added to compare ("+CMP.length+" of 3)")}
 function periodRet(d,mm){const end=d.D[d.D.length-1],t0=mm?addM(end,-mm):d.D[0];if(mm&&t0<d.D[0])return null;const i=Math.max(0,idxBefore(d.D,t0));return rr(d.F,i,d.D.length-1,yrs(d.D,i,d.D.length-1))}
 function riskW(d,mm){const end=d.D[d.D.length-1],t0=mm?addM(end,-mm):d.D[0];if(mm&&t0<d.D[0])return null;const i=Math.max(0,idxBefore(d.D,t0)),A=d.F.slice(i),r=rets(A);if(r.length<20)return null;
  const rfd=(+$('rf').value||0)/100/252,vol=sd(r)*Math.sqrt(252),mu=mean(r),ds=Math.sqrt(mean(r.map(x=>Math.min(x-rfd,0)**2)))*Math.sqrt(252);return{vol,dd:maxDD(A).m,sh:vol>0?(mu-rfd)*252/vol:null,so:ds>0?(mu-rfd)*252/ds:null}}
-function navTo(v,nopush){if(v==="compv")renderCompare();else if(v==="taxv")renderTax();else if(v==="home"){BA=null;renderBrowse()}go(v);if(!nopush)hpush({v})}
+function navTo(v,nopush){if(v==="compv")renderCompare();else if(v==="scrv")renderScreener();else if(v==="bskv")renderBasket();else if(v==="taxv")renderTax();else if(v==="home"){BA=null;renderBrowse()}go(v);if(!nopush)hpush({v})}
 const matchF=(q,f)=>q.every(w=>(f.n+" "+f.amc).toLowerCase().includes(w));
 function pickList(q,max){const t=q.toLowerCase().split(/\s+/).filter(Boolean);if(!t.length)return[];return FUNDS.filter(f=>matchF(t,f)).slice(0,max)}
 const resLi=l=>l.length?l.map(f=>`<li><button type="button" role="option" data-id="${f.id}"><b>${esc(f.n)}</b><br><span class="note">${esc(f.amc)} – ${esc(f.cat)}</span></button></li>`).join(""):'<li class="hint">No fund matches. Try fewer words.</li>';
@@ -534,6 +539,124 @@ function wireTax(){const sel=$('taxcls');if(!sel)return;sel.value=TAX.cls;const 
  tr.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-id]');if(b){TAXF=b.dataset.id;tr.hidden=true;tq.value="";drawTax()}});
  $('tsel').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-open]');if(b)pickFund(BYID[b.dataset.open])});drawTax()}
 
+/* ---- screener ---- */
+const SCRD={q:"",asset:"",cat:"",amc:"",plan:"any",opt:"any",h:"3Y",age:"",ret:"",vol:"",dd:"",sh:"",so:"",tr:"any",sort:"ret"};
+let SCR=Object.assign({},SCRD,LS.get("mira.scr",{})),SCRN=20,SCRTOK=0,SCRL=[],SCRTOT=0,scrDeb=null;
+const SM=new Map(),numV=v=>{const x=parseFloat(v);return isFinite(x)?x:null};
+const SCRP={low:{vol:"10",dd:"15",sh:"1",sort:"sh"},ret:{ret:"20",sort:"ret"},qual:{sh:"1",so:"1.5",sort:"so"},trend:{tr:"up",sh:"0.5",sort:"ts"}};
+function fundMetrics(f,h){const rf=$('rf').value,k=f.id+"|"+h+"|"+rf;if(SM.has(k))return SM.get(k);let out=null;
+ try{const d=dec(f),end=Date.parse(META.asof),t0=catT0(h),s=peerScore(d,t0,end);
+  if(s!=null&&isFinite(s)){const r=riskT0(d,t0),t=trendOf(d);out={s,vol:r?r.vol:null,dd:r?r.dd:null,sh:r?r.sh:null,so:r?r.so:null,ts:t?t.score:null,tl:t?t.label:"n/a",a200:t?t.f.a200:null}}}catch(e){}
+ SM.set(k,out);return out}
+function scrPass(m,F){return(F.ret==null||m.s*100>=F.ret)&&(F.vol==null||(m.vol!=null&&m.vol*100<=F.vol))&&(F.dd==null||(m.dd!=null&&m.dd*100>=-F.dd))&&(F.sh==null||(m.sh!=null&&m.sh>=F.sh))&&(F.so==null||(m.so!=null&&m.so>=F.so))&&(F.tr==="any"||(F.tr==="up"&&m.ts!=null&&m.ts>=60)||(F.tr==="a200"&&m.a200===true))}
+function scrCands(){const q=SCR.q.toLowerCase().split(/\s+/).filter(Boolean),end=Date.parse(META.asof),minA=numV(SCR.age);
+ return FUNDS.filter(f=>{if(SCR.asset&&f.asset!==SCR.asset)return false;if(SCR.cat&&f.cat!==SCR.cat)return false;if(SCR.amc&&f.amc!==SCR.amc)return false;
+  const nm=f.n;if(SCR.plan==="direct"&&!/direct/i.test(nm))return false;if(SCR.plan==="regular"&&/direct/i.test(nm))return false;
+  if(SCR.opt==="growth"&&/idcw|dividend|payout|bonus/i.test(nm))return false;
+  if(minA!=null&&(end-(E0+f.raw[4]*DAY))/(365.25*DAY)<minA)return false;
+  return q.every(w=>(nm+" "+f.amc).toLowerCase().includes(w))})}
+function sortScr(){const k=SCR.sort,g={ret:e=>e.s,sh:e=>e.sh,so:e=>e.so,vol:e=>e.vol,dd:e=>e.dd,ts:e=>e.ts},dir=k==="vol"?1:-1;
+ SCRL.sort((a,b)=>{const x=g[k](a),y=g[k](b),nx=x==null||!isFinite(x),ny=y==null||!isFinite(y);if(nx&&ny)return 0;if(nx)return 1;if(ny)return -1;return(x-y)*dir||b.s-a.s})}
+async function runScreen(){const tok=++SCRTOK,st=$('scst');if(!st||!META.asof)return;
+ const cands=scrCands(),h=SCR.h,F={ret:numV(SCR.ret),vol:numV(SCR.vol),dd:numV(SCR.dd),sh:numV(SCR.sh),so:numV(SCR.so),tr:SCR.tr},out=[];let i=0;
+ while(i<cands.length){const stop=Math.min(cands.length,i+60);for(;i<stop;i++){const m=fundMetrics(cands[i],h);if(m&&scrPass(m,F))out.push(Object.assign({p:cands[i]},m))}
+  if(tok!==SCRTOK)return;if(i<cands.length){st.textContent="Analysing "+i+" of "+cands.length+" funds…";await new Promise(r=>setTimeout(r,0));if(tok!==SCRTOK)return}}
+ SCRL=out;SCRTOT=cands.length;sortScr();SCRN=20;drawScr()}
+function drawScr(){const st=$('scst'),box=$('scres');if(!st||!box)return;const L=SCRL,n=Math.min(SCRN,L.length);
+ st.innerHTML=`<b>${L.length}</b> of ${SCRTOT} funds match over the last ${SCR.h}. Funds without that much history or a recent NAV are left out.`;
+ box.innerHTML=L.length?`<div class="flist">${L.slice(0,n).map((e,i)=>cardHTML(i,e,e)).join("")}</div>${L.length>n?`<button type="button" class="more" data-more="1" style="margin-top:10px">Show ${Math.min(20,L.length-n)} more</button>`:""}`:`<div class="empty">No funds match these filters. Loosen a filter, pick another period or press Reset.</div>`}
+function scrCatOpts(){const cs=[...new Set(FUNDS.filter(f=>!SCR.asset||f.asset===SCR.asset).map(f=>f.cat))].sort();return`<option value="">All categories</option>`+cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+function syncScr(){$('scr_cat').innerHTML=scrCatOpts();Object.keys(SCRD).forEach(k=>{const el=$('scr_'+k);if(el)el.value=SCR[k]});document.querySelectorAll('#scrv button[data-sh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh===SCR.h))}
+function renderScreener(){const w=$('scrv');if(!w)return;if(SCR.cat&&!FUNDS.some(f=>f.cat===SCR.cat))SCR.cat="";if(SCR.amc&&!FUNDS.some(f=>f.amc===SCR.amc))SCR.amc="";
+ const amcs=[...new Set(FUNDS.map(f=>f.amc))].sort(),ao=ASSET_ORDER.filter(a=>FUNDS.some(f=>f.asset===a)),
+ sel=(id,l,o)=>`<label>${l}<select id="scr_${id}">${o}</select></label>`,
+ inp=(id,l,ph)=>`<label>${l}<input id="scr_${id}" type="number" inputmode="decimal" step="any" placeholder="${ph}"></label>`,
+ op=(a)=>a.map(x=>`<option value="${esc(x[0])}">${esc(x[1])}</option>`).join("");
+ w.innerHTML=`<h2 class="ct2">Fund screener</h2><p class="note">Filter funds by return, risk and trend over the period you pick. Funds without enough history for that period, or without a recent NAV, are left out. Plan and option filters go by the fund name. Sharpe and Sortino use the risk-free rate on the fund page. This is based on past data and is not advice.</p>
+ <div class="card" style="margin-top:10px"><div class="lbl" style="margin-top:0">Quick filters</div><div class="sugs"><button type="button" class="sug" data-pre="low">Low risk</button><button type="button" class="sug" data-pre="ret">High return</button><button type="button" class="sug" data-pre="qual">Quality (Sharpe and Sortino)</button><button type="button" class="sug" data-pre="trend">In an uptrend</button></div>
+ <div class="lbl">Which funds</div><div class="fgrid"><label>Name or AMC<input id="scr_q" type="search" autocomplete="off" placeholder="e.g. Parag Parikh, small cap"></label>${sel("asset","Asset type",'<option value="">All asset types</option>'+op(ao.map(a=>[a,a])))}${sel("cat","Category",scrCatOpts())}${sel("amc","AMC",'<option value="">All AMCs</option>'+op(amcs.map(a=>[a,a])))}${sel("plan","Plan",op([["any","Direct and regular"],["direct","Direct only"],["regular","Regular only"]]))}${sel("opt","Option",op([["any","Growth and IDCW"],["growth","Growth only (no IDCW)"]]))}${inp("age","Minimum fund age (years)","e.g. 5")}</div>
+ <div class="lbl">Period</div><div class="seg2" role="group" aria-label="Period">${["1Y","3Y","5Y","10Y"].map(k=>`<button type="button" data-sh="${k}" aria-pressed="${k===SCR.h}">${k}</button>`).join("")}</div>
+ <div class="lbl" style="margin-top:6px">Returns and risk over that period</div><div class="fgrid">${inp("ret","Minimum return a year (%)","e.g. 12")}${inp("vol","Maximum volatility (%)","e.g. 15")}${inp("dd","Maximum worst fall (%)","e.g. 25")}${inp("sh","Minimum Sharpe ratio","e.g. 1")}${inp("so","Minimum Sortino ratio","e.g. 1.5")}${sel("tr","Trend",op([["any","Any"],["up","Uptrend or stronger (score 60+)"],["a200","NAV above its 200 EMA"]]))}${sel("sort","Sort by",op([["ret","Return a year"],["sh","Sharpe ratio"],["so","Sortino ratio"],["vol","Lowest volatility"],["dd","Smallest worst fall"],["ts","Trend score"]]))}</div>
+ <div class="rowbtn"><button type="button" data-reset="1">Reset filters</button></div></div>
+ <p class="note" id="scst" aria-live="polite"></p><div id="scres"></div>`;
+ syncScr();runScreen()}
+$('scrv').addEventListener('input',e=>{const t=e.target;if(!t.id||t.id.indexOf('scr_')!==0||t.tagName==='SELECT')return;SCR[t.id.slice(4)]=t.value;LS.set("mira.scr",SCR);clearTimeout(scrDeb);scrDeb=setTimeout(runScreen,250)});
+$('scrv').addEventListener('change',e=>{const t=e.target;if(!t.id||t.id.indexOf('scr_')!==0||t.tagName!=='SELECT')return;const k=t.id.slice(4);SCR[k]=t.value;if(k==='asset'){SCR.cat="";$('scr_cat').innerHTML=scrCatOpts();$('scr_cat').value=""}LS.set("mira.scr",SCR);if(k==='sort'){sortScr();SCRN=20;drawScr()}else runScreen()});
+$('scrv').addEventListener('click',e=>{if(!e.target.closest)return;const c=e.target.closest('.fcard'),h=e.target.closest('button[data-sh]'),m=e.target.closest('button[data-more]'),p=e.target.closest('button[data-pre]'),r=e.target.closest('button[data-reset]');
+ if(c){pickFund(BYID[c.dataset.id]);return}
+ if(h){SCR.h=h.dataset.sh;LS.set("mira.scr",SCR);syncScr();runScreen();return}
+ if(m){SCRN+=20;drawScr();return}
+ if(p){["ret","vol","dd","sh","so","tr","sort"].forEach(k=>SCR[k]=SCRD[k]);Object.assign(SCR,SCRP[p.dataset.pre]);LS.set("mira.scr",SCR);syncScr();runScreen();return}
+ if(r){SCR=Object.assign({},SCRD);LS.set("mira.scr",SCR);syncScr();runScreen()}});
+
+/* ---- fund basket ---- */
+const BKD={risk:"",ret:"",sip:""};
+let BSK=Object.assign({},BKD,LS.get("mira.bsk",{})),bskDeb=null;const BKM=new Map();
+const BKT={
+ lc:{n:"Large Cap Fund",re:/^Large Cap Fund$/,eq:95,hold:"5+ years",rule:"At least 80% in the 100 largest listed companies."},
+ flexi:{n:"Flexi Cap Fund",re:/^Flexi Cap Fund$/,eq:92,hold:"5+ years",rule:"At least 65% in equity, spread across large, mid and small companies as the manager chooses."},
+ lmc:{n:"Large & Mid Cap Fund",re:/^Large & Mid Cap Fund$/,eq:95,hold:"5+ years",rule:"At least 35% in large caps and at least 35% in mid caps."},
+ mid:{n:"Mid Cap Fund",re:/^Mid Cap Fund$/,eq:95,hold:"7+ years",rule:"At least 65% in mid cap companies (ranked 101 to 250 by market value)."},
+ small:{n:"Small Cap Fund",re:/^Small Cap Fund$/,eq:95,hold:"7+ years",rule:"At least 65% in small cap companies (ranked 251 and below)."},
+ agg:{n:"Aggressive Hybrid Fund",re:/^Aggressive Hybrid Fund$/,eq:72,hold:"5+ years",rule:"65% to 80% in equity and 20% to 35% in debt."},
+ baf:{n:"Balanced Advantage Fund",re:/Balanced Advantage|Dynamic Asset Allocation/,eq:50,hold:"3+ years",rule:"Shifts between equity and debt using the fund's own model, with no fixed equity limit."},
+ cons:{n:"Conservative Hybrid Fund",re:/^Conservative Hybrid Fund$/,eq:18,hold:"3+ years",rule:"10% to 25% in equity and 75% to 90% in debt."},
+ eqs:{n:"Equity Savings Fund",re:/^Equity Savings/,eq:35,hold:"3+ years",rule:"At least 65% in equity and equity-related (including arbitrage) and at least 10% in debt."},
+ arb:{n:"Arbitrage Fund",re:/^Arbitrage Fund$/,eq:0,hold:"6+ months",rule:"At least 65% in equity, with offsetting derivative positions that hedge the market moves."},
+ cb:{n:"Corporate Bond Fund",re:/^Corporate Bond Fund$/,eq:0,hold:"3+ years",rule:"At least 80% in AA+ and higher rated corporate bonds."},
+ sd:{n:"Short Duration Fund",re:/^Short (Duration|Term) Fund$/,eq:0,hold:"2 to 3+ years",rule:"Portfolio duration of 1 to 3 years."},
+ bpsu:{n:"Banking and PSU Fund",re:/^Banking and PSU/,eq:0,hold:"3+ years",rule:"At least 80% in debt of banks, public sector companies and public financial institutions."},
+ mm:{n:"Money Market Fund",re:/^Money Market Fund$/,eq:0,hold:"6+ months",rule:"Money market instruments maturing within 1 year."}
+};
+const BKX={low:{low:{sd:30,bpsu:30,mm:20,arb:20},medium:{cb:25,sd:20,cons:25,eqs:20,arb:10},high:{baf:30,eqs:25,cons:20,cb:25}},
+ medium:{low:{baf:30,eqs:20,cb:30,lc:20},medium:{lc:20,flexi:20,agg:20,baf:20,cb:20},high:{flexi:25,lmc:20,agg:25,baf:15,cb:15}},
+ high:{low:{lc:35,flexi:25,baf:20,cb:20},medium:{lc:25,flexi:25,lmc:25,mid:25},high:{lc:10,flexi:20,lmc:20,mid:25,small:25}}};
+const LV={low:0,medium:1,high:2},BKC=["var(--fund)","var(--e100)","var(--e14)","var(--e200)","var(--good)"],BKMIN=500;
+function bktList(k,h){const rf=$('rf').value,key=k+"|"+h+"|"+rf+"|"+META.asof;if(BKM.has(key))return BKM.get(key);
+ const b=BKT[k],end=Date.parse(META.asof),t0=catT0(h),L=[];
+ FUNDS.forEach(p=>{if(!b.re.test(p.cat)||/idcw|dividend|payout|bonus/i.test(p.n))return;const s=peerScore(dec(p),t0,end);if(s!=null&&isFinite(s))L.push({p,s})});
+ L.sort((a,c)=>c.s-a.s);const km=RMODE;RMODE="mix";try{blend(L,t0)}finally{RMODE=km}BKM.set(key,L);return L}
+function bskBuild(){const mix=BKX[BSK.risk][BSK.ret],amt=numV(BSK.sip),rows=[],notes=[];
+ Object.keys(mix).forEach(k=>{let h="3Y",L=bktList(k,h);if(!L.length){h="1Y";L=bktList(k,h)}if(L.length)rows.push({k,b:BKT[k],w:mix[k],L,h})});
+ if(!rows.length)return null;
+ const norm=()=>{const t=rows.reduce((s,x)=>s+x.w,0);rows.forEach(x=>x.pct=x.w/t*100)};norm();
+ const had=rows.length,usable=Object.keys(mix).length;
+ if(had<usable)notes.push("Some categories had no fund with enough recent data, so their share was spread across the rest.");
+ if(amt!=null&&amt>0){const dropped=[];
+  while(rows.length>1&&rows.some(x=>amt*x.pct/100<BKMIN)){let m=0;rows.forEach((x,i)=>{if(x.pct<=rows[m].pct)m=i});dropped.push(rows.splice(m,1)[0]);norm()}
+  if(dropped.length)notes.push("With "+R(amt)+" a month, each fund needs at least "+R(BKMIN)+", so "+dropped.map(x=>x.b.n).join(", ")+(dropped.length>1?" were":" was")+" left out and the shares were rebalanced across "+rows.length+(rows.length>1?" funds.":" fund."));
+  if(amt<BKMIN)notes.push("This is below the usual "+R(BKMIN)+" minimum SIP for one fund. Check the fund's own minimum before you start.")}
+ const ints=rows.map(x=>Math.floor(x.pct));let rem=100-ints.reduce((a,b)=>a+b,0);
+ rows.map((x,i)=>[x.pct-ints[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,rem).forEach(a=>ints[a[1]]++);rows.forEach((x,i)=>x.p100=ints[i]);
+ if(amt!=null&&amt>0){const step=amt>=20000?100:10;rows.forEach(x=>x.amt=Math.round(amt*x.pct/100/step)*step);const diff=amt-rows.reduce((s,x)=>s+x.amt,0);if(diff){let m=0;rows.forEach((x,i)=>{if(x.pct>rows[m].pct)m=i});rows[m].amt+=diff}}
+ rows.forEach(x=>{x.pick=x.L[0];x.alts=x.L.slice(1,3)});
+ rows.sort((a,b)=>b.pct-a.pct);
+ const f=v=>rows.reduce((s,x)=>s+x.pct/100*v(x),0);
+ return{rows,notes,amt:amt&&amt>0?amt:null,eq:f(x=>x.b.eq),ret:f(x=>x.pick.s),fall:f(x=>x.pick.dd==null?0:x.pick.dd),h1:rows.some(x=>x.h==="1Y")}}
+function drawBasket(){const o=$('bskout');if(!o)return;
+ if(!BSK.risk||!BSK.ret){o.innerHTML='<div class="empty">Choose your risk appetite and the returns you are aiming for to see a basket.</div>';return}
+ const B=bskBuild();if(!B){o.innerHTML='<div class="empty">There is not enough fund data to build this basket right now.</div>';return}
+ const cap=s=>s[0].toUpperCase()+s.slice(1),T=(l,v,b,c)=>`<div class="tile"><div class="p">${l}</div><div class="v ${c||""}">${v}</div><div class="b">${b}</div></div>`;
+ let warn="";if(LV[BSK.ret]>LV[BSK.risk])warn="Higher returns generally need more risk. This basket stays within your risk appetite, so its returns may fall short of your target.";else if(LV[BSK.ret]<LV[BSK.risk])warn="You can take more risk than your return goal needs, so this basket leans towards steadier funds. Raise Returns if you want it to aim higher.";
+ const bar=B.rows.map((x,i)=>`<i style="width:${x.p100}%;background:${BKC[i%BKC.length]}" title="${esc(x.b.n)} ${x.p100}%"></i>`).join(""),leg=B.rows.map((x,i)=>`<span style="margin-right:12px;white-space:nowrap"><span class="sw" style="background:${BKC[i%BKC.length]}"></span>${esc(x.b.n)} ${x.p100}%</span>`).join("");
+ const cards=B.rows.map((x,i)=>{const tx=taxClass(x.pick.p)==="equity"?"Taxed under equity fund rules":"Taxed at your slab rate (non-equity rules)",alts=x.alts.length?`<details class="fold2"><summary>Other top funds in this category</summary><div class="flist" style="margin-top:10px">${x.alts.map((e,j)=>cardHTML(j+1,e,e)).join("")}</div></details>`:"";
+  return`<section class="card"><div class="bkhd"><div><h2><span class="sw" style="background:${BKC[i%BKC.length]}"></span>${esc(x.b.n)}</h2><div class="note">${esc(x.b.rule)}</div></div><div class="bkamt"><b>${x.p100}%</b><span>${B.amt?R(x.amt)+" a month":"of your SIP"}</span></div></div><div class="bktags"><span>Hold ${esc(x.b.hold)}</span><span>About ${x.b.eq}% in equity</span><span>${tx}</span><span>Ranked on ${x.h}</span></div>${cardHTML(0,x.pick,x.pick)}${alts}</section>`}).join("");
+ o.innerHTML=`<section class="card"><h2>Your basket</h2><div class="note">Risk appetite: <b>${cap(BSK.risk)}</b> · Returns wanted: <b>${cap(BSK.ret)}</b>${B.amt?" · SIP: <b>"+R(B.amt)+" a month</b>":""}</div>${warn?`<div class="bkwarn">${warn}</div>`:""}<div class="alloc" role="img" aria-label="Share of each fund in the basket">${bar}</div><div class="note">${leg}</div>
+ <div class="tiles ovt">${T("Funds",B.rows.length,"One top pick per category")}${T("Equity exposure","About "+Math.round(B.eq)+"%","From category limits")}${T("Past return a year",P(B.ret,1),"Weighted average, "+(B.h1?"3Y or 1Y":"3Y"),cls(B.ret))}${T("Typical worst fall",P(B.fall),"Weighted average","neg")}</div>
+ ${B.notes.map(n=>`<div class="bkwarn">${n}</div>`).join("")}<p class="note" style="margin:10px 0 0">${B.amt?"Amounts are rounded and add up to your SIP.":"Enter a SIP amount above to see how much goes into each fund."} Return and worst-fall figures are past data and are not forecasts.</p></section>${cards}
+ <details class="card fold"><summary>Investment rules applied</summary><ul class="note" style="margin:0;padding-left:18px"><li>The mix of categories follows the risk appetite first, then the returns you are aiming for.</li><li>Each category's own limits (such as the equity range) are shown with its fund, and the equity exposure is an approximation from those limits.</li><li>Each category is ranked on return, Sharpe, Sortino, worst fall, volatility and trend, using funds with 3 years of history (1 year if none) and a recent NAV.</li><li>With a SIP amount, each fund gets at least ${R(BKMIN)} a month, a common minimum. Some funds need ${R(1000)} or allow ${R(100)}, so check each fund's minimum SIP.</li><li>Holding periods are general guides: equity and equity-heavy hybrids work best over 5 years or more, and debt funds over their stated duration.</li><li>ELSS funds are not included, because of their 3-year lock-in.</li></ul></details>
+ <p class="foot" style="margin-top:14px">This basket is a starting point built from past data and each category's rules. It is not personalised investment advice, and returns are not guaranteed. Check each fund's factsheet, minimum SIP and exit load, and consider a qualified financial adviser before you invest.</p>`}
+function syncBsk(){["risk","ret","sip"].forEach(k=>{const el=$('bsk_'+k);if(el)el.value=BSK[k]||""})}
+function renderBasket(){const w=$('bskv');if(!w)return;if(BSK.risk&&!BKX[BSK.risk])BSK.risk="";if(BSK.ret&&!BKX.low[BSK.ret])BSK.ret="";
+ const lv='<option value="">Choose…</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>';
+ w.innerHTML=`<h2 class="ct2">Fund basket</h2><p class="note">Tell us how much risk you can take and what returns you are aiming for. We build a basket of top funds from the right categories, with how much to put in each.</p>
+ <div class="card" style="margin-top:10px"><div class="fgrid"><label>Risk appetite<select id="bsk_risk">${lv}</select></label><label>Returns<select id="bsk_ret">${lv}</select></label><label>SIP amount a month (optional)<input id="bsk_sip" type="number" inputmode="decimal" min="0" step="500" placeholder="e.g. 10000"></label></div>
+ <p class="note" style="margin:0">Risk appetite: <b>Low</b> prefers steady funds and small dips, <b>Medium</b> accepts moderate swings, <b>High</b> accepts large swings for growth. Returns: <b>Low</b> is steady and modest, <b>Medium</b> is in line with the market over time, <b>High</b> aims above it. Nothing here is guaranteed.</p></div><div id="bskout"></div>`;
+ syncBsk();drawBasket()}
+$('bskv').addEventListener('input',e=>{const t=e.target;if(t.id!=='bsk_sip')return;BSK.sip=t.value;LS.set("mira.bsk",BSK);clearTimeout(bskDeb);bskDeb=setTimeout(drawBasket,250)});
+$('bskv').addEventListener('change',e=>{const t=e.target;if(t.id!=='bsk_risk'&&t.id!=='bsk_ret')return;BSK[t.id.slice(4)]=t.value;LS.set("mira.bsk",BSK);drawBasket()});
+$('bskv').addEventListener('click',e=>{if(!e.target.closest)return;const c=e.target.closest('.fcard');if(c)pickFund(BYID[c.dataset.id])});
+
 /* ---- PDF report (print to PDF) ---- */
 function buildReport(){const a=CA,f=S.cur,hb=a.hasB,end=S.fD[S.fD.length-1],wl=winKey==="ALL"?"since inception":"last "+winKey,tr=a.tr,tx=taxTable(S.cur),nv=S.fF[S.fF.length-1];
  const per=a.periods.map(p=>`<tr><td>${p.k}</td><td class="n">${P(p.f,1)}</td><td class="n">${hb?P(p.b,1):"–"}</td></tr>`).join(""),rk=(RT||[]).filter(x=>!x.na&&x.rank&&x.n>=3).map(x=>`<tr><td>${x.k==="ALL"?"Since inception":x.k}</td><td class="n">#${x.rank} of ${x.n}</td></tr>`).join("");
@@ -554,7 +677,7 @@ $('nav').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('compv').addEventListener('click',e=>{if(!e.target.closest)return;const rm=e.target.closest('button[data-rm]'),cw=e.target.closest('button[data-cw]'),op=e.target.closest('button[data-open]');if(rm){CMP=CMP.filter(x=>x!==rm.dataset.rm);LS.set("mira.cmp",CMP);drawCmp()}else if(cw){CW=cw.dataset.cw;drawCmp()}else if(op)pickFund(BYID[op.dataset.open])});
 function hpush(s){try{HI++;history.pushState(Object.assign({i:HI},s),"")}catch(e){HI=Math.max(0,HI-1)}}
 function goBack(fb){if(HI>0){try{history.back();return}catch(e){}}fb()}
-function restore(s){s=s||{v:"home"};if(s.v==="compv"||s.v==="taxv"){navTo(s.v,true);return}if(s.v==="fundv"&&BYID[s.id])pickFund(BYID[s.id],true,s.b);else if(s.v==="catv"&&s.cat){if(!CATV||CATV.cat!==s.cat)CATV={cat:s.cat,h:"3Y",n:10};renderCat();go("catv")}else{BA=s.ba||null;renderBrowse();go("home")}}
+function restore(s){s=s||{v:"home"};if(s.v==="compv"||s.v==="scrv"||s.v==="bskv"||s.v==="taxv"){navTo(s.v,true);return}if(s.v==="fundv"&&BYID[s.id])pickFund(BYID[s.id],true,s.b);else if(s.v==="catv"&&s.cat){if(!CATV||CATV.cat!==s.cat)CATV={cat:s.cat,h:"3Y",n:10};renderCat();go("catv")}else{BA=s.ba||null;renderBrowse();go("home")}}
 try{history.replaceState({i:0,v:"home"},"");window.addEventListener("popstate",e=>{HI=(e.state&&e.state.i)||0;restore(e.state)})}catch(e){}
 boot();
 </script>
